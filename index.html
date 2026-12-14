@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Brind.ar 2027 — El Reloj de la Fiesta</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --card: #141418;
+      --border: #27272a;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --cool: #6366f1;
+      --previa: #f59e0b;
+      --brindis: #fbbf24;
+      --fiesta: #ec4899;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      overflow-x: hidden;
+      transition: background-color 0.6s ease;
+    }
+    body.pulse-alert { animation: pulseBg 1s infinite alternate; }
+    @keyframes pulseBg {
+      from { background-color: #09090b; }
+      to { background-color: #2a0815; }
+    }
+    header { display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 1.4rem; font-weight: 900; letter-spacing: -0.5px; }
+    .logo span { color: var(--brindis); }
+    .test-btn {
+      background: #1f1f24; border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; cursor: pointer;
+    }
+    .clock-box {
+      text-align: center;
+      margin: 14px 0;
+      padding: 20px 12px;
+      background: linear-gradient(145deg, #16161c, #0e0e12);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .clock-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); }
+    .countdown {
+      font-size: clamp(2.6rem, 11vw, 4.2rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -1px;
+      margin: 6px 0;
+      background: linear-gradient(to right, #fff, #e4e4e7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .status-banner {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      margin-top: 4px;
+    }
+    .grid { display: grid; gap: 12px; margin: 8px 0; }
+    .card-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.3s;
+    }
+    .card-btn:active { transform: scale(0.98); }
+    .card-btn.active { border-color: var(--active-color, #fff); box-shadow: 0 0 20px rgba(255,255,255,0.06); }
+    .icon {
+      width: 46px; height: 46px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; flex-shrink: 0;
+    }
+    .card-info h3 { font-size: 1rem; font-weight: 700; }
+    .card-info p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .party-controls { display: flex; gap: 10px; margin-top: 8px; }
+    .horn-btn {
+      flex: 1; padding: 14px; border-radius: 16px; border: none;
+      background: linear-gradient(135deg, #ec4899, #f43f5e);
+      color: white; font-weight: 800; font-size: 0.95rem; cursor: pointer;
+    }
+    .horn-btn:active { transform: scale(0.96); }
+    .auto-horn {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 10px 14px; border-radius: 16px; font-size: 0.75rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .auto-horn.on { border-color: var(--fiesta); color: #f472b6; }
+    #startOverlay {
+      position: fixed; inset: 0; background: rgba(9,9,11,0.97);
+      z-index: 100; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 24px; text-align: center;
+    }
+    #startOverlay h1 { font-size: 2.5rem; font-weight: 900; margin-bottom: 10px; }
+    #startOverlay h1 span { color: var(--brindis); }
+    #startOverlay p { color: var(--muted); max-width: 320px; margin-bottom: 28px; line-height: 1.5; }
+    .big-play {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #09090b; font-weight: 900; font-size: 1.15rem;
+      padding: 18px 36px; border-radius: 99px; border: none; cursor: pointer;
+      box-shadow: 0 0 35px rgba(251, 191, 36, 0.4);
+    }
+    #climaxOverlay {
+      position: fixed; inset: 0; background: rgba(9,9,11,0.94);
+      z-index: 50; display: none; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; padding: 20px;
+      overflow: hidden;
+    }
+    #bigNumber {
+      font-size: 8.5rem; font-weight: 900; line-height: 1;
+      color: var(--brindis); text-shadow: 0 0 40px rgba(251, 191, 36, 0.6);
+      position: relative; z-index: 2;
+    }
+    #climaxTitle { font-size: 1.8rem; font-weight: 800; margin-top: 16px; position: relative; z-index: 2; }
+    #confettiCanvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 90;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <div id="startOverlay">
+    <h1>Brind<span>.ar</span> 2027</h1>
+    <p>Conectá el celu al parlante y relajate. La música, las arengas y el brindis de las 00:00 se sincronizan solos.</p>
+    <button class="big-play" onclick="iniciarExperiencia()">🔊 ENTRAR A LA FIESTA</button>
+  </div>
+  <div id="climaxOverlay">
+    <div id="bigNumber">20</div>
+    <div id="climaxTitle">¡PREPARÁ LA COPA! 🥂</div>
+  </div>
+  <header>
+    <div class="logo">Brind<span>.ar</span></div>
+    <button class="test-btn" onclick="activarModoPrueba()">⚡ Simular 30 seg</button>
+  </header>
+  <section class="clock-box">
+    <div class="clock-label" id="clockModeLabel">Faltan para el 2027</div>
+    <div class="countdown" id="countdownDisplay">--:--:--</div>
+    <div class="status-banner" id="statusBanner">🍸 Modo Cena & Previa — Tranqui</div>
+  </section>
+  <main class="grid">
+    <button class="card-btn active" id="btn-tranca" style="--active-color: var(--cool)" onclick="cambiarClima('tranca')">
+      <div class="icon" style="background: rgba(99,102,241,0.2); color: #818cf8;">🍸</div>
+      <div class="card-info">
+        <h3>1. Cena & Previa Cool</h3>
+        <p>Música tranca sincronizada para charlar</p>
+      </div>
+    </button>
+    <button class="card-btn" id="btn-previa" style="--active-color: var(--previa)" onclick="cambiarClima('previa')">
+      <div class="icon" style="background: rgba(245,158,11,0.2); color: #fbbf24;">⏱️</div>
+      <div class="card-info">
+        <h3>2. Recta Final (4 Minutes)</h3>
+        <p>Se dispara solo a las 23:56 hs</p>
+      </div>
+    </button>
+    <button class="card-btn" id="btn-brindis" style="--active-color: var(--brindis)" onclick="cambiarClima('brindis')">
+      <div class="icon" style="background: rgba(251,191,36,0.2); color: #fde047;">🥂</div>
+      <div class="card-info">
+        <h3>3. Brindis 00:00 hs</h3>
+        <p>Around the World + Fuegos + Festejo</p>
+      </div>
+    </button>
+    <button class="card-btn" id="btn-fiesta" style="--active-color: var(--fiesta)" onclick="cambiarClima('fiesta')">
+      <div class="icon" style="background: rgba(236,72,153,0.2); color: #f472b6;">🚀</div>
+      <div class="card-info">
+        <h3>4. Péguesela en la Pera</h3>
+        <p>Arranca solo a las 00:03 hs bien arriba</p>
+      </div>
+    </button>
+  </main>
+  <footer class="party-controls">
+    <button class="horn-btn" onclick="tirarSirenazo()">📯 TIRAR FESTEJO / FUEGOS</button>
+    <button class="auto-horn" id="autoHornBtn" onclick="toggleAutoHorn()">
+      <span>Auto FX</span>
+      <strong id="autoHornState">OFF</strong>
+    </button>
+  </footer>
+  <script>
+    const tracks = {
+      tranca: new Audio('tranca.mp3'),
+      previa: new Audio('4minutes.mp3'),
+      brindis: new Audio('around.mp3'),
+      fiesta: new Audio('elvis.mp3')
+    };
+    const fx = {
+      conteo: new Audio('conteo.mp3'),
+      festejo: new Audio('festejo.mp3'),
+      fuegos: new Audio('fuegos.mp3')
+    };
+    Object.values(tracks).forEach(t => { t.loop = true; t.preload = 'auto'; });
+    let currentTrack = null;
+    let targetTimestamp = new Date('2027-01-01T00:00:00').getTime();
+    let autoHornEnabled = false;
+    let triggered = { min15: false, min5: false, min4: false, sec20: false, sec10: false, zero: false, post3: false };
+    function iniciarExperiencia() {
+      document.getElementById('startOverlay').style.display = 'none';
+      [...Object.values(tracks), ...Object.values(fx)].forEach(a => {
+        a.play().then(() => { a.pause(); a.currentTime = 0; }).catch(() => {});
+      });
+      cambiarClima('tranca', true);
+      setInterval(actualizarReloj, 250);
+    }
+    function cambiarClima(modo, syncRadio = false) {
+      document.querySelectorAll('.card-btn').forEach(b => b.classList.remove('active'));
+      const btn = document.getElementById('btn-' + modo);
+      if (btn) btn.classList.add('active');
+      if (currentTrack && currentTrack !== tracks[modo]) {
+        currentTrack.pause();
+      }
+      currentTrack = tracks[modo];
+      currentTrack.volume = 1.0;
+      if (syncRadio && currentTrack.duration) {
+        const epochSec = Math.floor(Date.now() / 1000);
+        currentTrack.currentTime = epochSec % currentTrack.duration;
+      }
+      currentTrack.play().catch(e => console.log('Esperando toque:', e));
+    }
+    function activarModoPrueba() {
+      targetTimestamp = Date.now() + 30000;
+      triggered = { min15: true, min5: true, min4: true, sec20: false, sec10: false, zero: false, post3: false };
+      cambiarClima('previa', false);
+      document.body.classList.add('pulse-alert');
+      document.getElementById('clockModeLabel').innerText = '⚡ SIMULACIÓN (30 SEG)';
+      setBanner('🔥 ¡Prueba activada! En 10 seg empieza el conteo...', '#f472b6');
+    }
+    function setBanner(texto, color = '#a5b4fc') {
+      const b = document.getElementById('statusBanner');
+      b.innerText = texto;
+      b.style.color = color;
+    }
+    function actualizarReloj() {
+      const now = Date.now();
+      const diffMs = targetTimestamp - now;
+      const diffSec = Math.floor(diffMs / 1000);
+      if (diffSec > 0) {
+        const h = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+        const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+        const s = String(diffSec % 60).padStart(2, '0');
+        document.getElementById('countdownDisplay').innerText = h + ':' + m + ':' + s;
+      } else {
+        const afterSec = Math.abs(diffSec);
+        const m = String(Math.floor(afterSec / 60)).padStart(2, '0');
+        const s = String(afterSec % 60).padStart(2, '0');
+        document.getElementById('countdownDisplay').innerText = '+00:' + m + ':' + s;
+      }
+      if (diffSec <= 900 && diffSec > 895 && !triggered.min15) {
+        triggered.min15 = true;
+        setBanner('⚠️ Faltan 15 min — ¡Vayan enfriando el champagne!', '#fde047');
+        if (navigator.vibrate) navigator.vibrate(200);
+      }
+      if (diffSec <= 300 && diffSec > 295 && !triggered.min5) {
+        triggered.min5 = true;
+        setBanner('🥂 Faltan 5 min — ¡Todos con copa en mano!', '#fbbf24');
+        if (navigator.vibrate) navigator.vibrate(300);
+      }
+      if (diffSec <= 240 && diffSec > 20 && !triggered.min4) {
+        triggered.min4 = true;
+        cambiarClima('previa', false);
+        document.body.classList.add('pulse-alert');
+        setBanner('🔥 ¡4 MINUTOS! Se viene el 2027...', '#f472b6');
+      }
+      if (diffSec <= 20 && diffSec > 0) {
+        const overlay = document.getElementById('climaxOverlay');
+        overlay.style.display = 'flex';
+        document.getElementById('bigNumber').innerText = diffSec;
+        if (!triggered.sec20) {
+          triggered.sec20 = true;
+          if (currentTrack) currentTrack.volume = 0.45;
+          fx.fuegos.volume = 0.5;
+          fx.fuegos.play().catch(() => {});
+        }
+        if (diffSec <= 10 && !triggered.sec10) {
+          triggered.sec10 = true;
+          document.getElementById('climaxTitle').innerText = '¡CONTAMOS TODOS JUNTOS!';
+          fx.conteo.volume = 1.0;
+          fx.conteo.play().catch(() => {});
+        }
+        if (navigator.vibrate) navigator.vibrate(80);
+      }
+      if (diffSec <= 0 && !triggered.zero) {
+        triggered.zero = true;
+        document.body.classList.remove('pulse-alert');
+        document.getElementById('bigNumber').innerText = '2027';
+        document.getElementById('climaxTitle').innerText = '🥂 ¡FELIZ AÑO NUEVO! 🍾';
+        document.getElementById('clockModeLabel').innerText = '¡ESTAMOS EN EL 2027!';
+        setBanner('🎉 ¡FELIZ 2027! Brindando con Daft Punk', '#fde047');
+        cambiarClima('brindis', false);
+        fx.festejo.volume = 1.0;
+        fx.festejo.play().catch(() => {});
+        fx.fuegos.volume = 1.0;
+        fx.fuegos.currentTime = 0;
+        fx.fuegos.play().catch(() => {});
+        if (navigator.vibrate) navigator.vibrate(500);
+        lanzarConfeti();
+        setTimeout(() => {
+          document.getElementById('climaxOverlay').style.display = 'none';
+        }, 8000);
+      }
+      if (diffSec <= -180 && !triggered.post3) {
+        triggered.post3 = true;
+        cambiarClima('fiesta', false);
+        setBanner('🚀 MODO FIESTA — ¡Péguesela en la Pera!', '#f472b6');
+        if (!autoHornEnabled) toggleAutoHorn();
+      }
+    }
+    function tirarSirenazo() {
+      fx.festejo.currentTime = 0;
+      fx.festejo.volume = 1.0;
+      fx.festejo.play().catch(() => {});
+      lanzarConfeti();
+      if (navigator.vibrate) navigator.vibrate(250);
+    }
+    function toggleAutoHorn() {
+      autoHornEnabled = !autoHornEnabled;
+      const btn = document.getElementById('autoHornBtn');
+      const state = document.getElementById('autoHornState');
+      btn.classList.toggle('on', autoHornEnabled);
+      state.innerText = autoHornEnabled ? 'ON' : 'OFF';
+    }
+    setInterval(() => {
+      if (autoHornEnabled && currentTrack && !currentTrack.paused) {
+        fx.fuegos.currentTime = 0;
+        fx.fuegos.volume = 0.75;
+        fx.fuegos.play().catch(() => {});
+      }
+    }, 45000);
+    function lanzarConfeti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#fbbf24', '#ec4899', '#6366f1', '#34d399', '#f87171', '#ffffff'];
+      const particles = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        r: Math.random() * 6 + 4,
+        d: Math.random() * 5 + 2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * 10 - 5
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          p.y += p.d;
+          p.x += Math.sin(frames * 0.05) * 1.5;
+        });
+        frames++;
+        if (frames < 180) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>
